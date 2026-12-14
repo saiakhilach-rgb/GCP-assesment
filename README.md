@@ -43,7 +43,7 @@ Logs and metrics flow to BigQuery and Cloud Monitoring and are shown in Grafana 
 Tested end to end: both apps answer through the load balancer, the failover test moved Web App B traffic to `gke-secondary` and back,
 and the pipeline deployed from a commit with no manual `kubectl`.
 
-## Honest status
+## status
 
 - **Applied:** the two GKE clusters were created with `terraform apply`, from the small configuration in `terraform/clusters-as-applied/` (both clusters carry the label `goog-terraform-provisioned: true`). Everything else was built by hand with the console, `gcloud` and `kubectl`.
 - Terraform covers the folder, project, network, IAM, clusters, logging, DNS, load balancer, Cloud Build trigger and uptime check, in four phases (`docs/TERRAFORM.md`). The apps are deployed with `scripts/deploy-apps.sh` and the pipeline.
