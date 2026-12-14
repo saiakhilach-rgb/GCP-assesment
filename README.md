@@ -59,11 +59,6 @@ and the pipeline deployed from a commit with no manual `kubectl`.
 - The Web App B repository's `k8s/deployment.yaml` now uses the named-NEG annotation (corrected on 14 December 2026: commit 7ce7e09, build 883450b4, backends HEALTHY in both zones afterwards). Keep it: the older `{"ingress": true}` would replace the named NEG on the next deploy and break the load balancer.
 - Screenshots show the project ID, project number and Cloud Shell user name. Keep this repository private unless you want those public.
 
-## Cost
-
-About 200 to 250 rupees per day of the free trial credit with everything running (two clusters, load balancer, two NAT gateways, logging).
-On 13 December 2026 the report showed 26,770.71 of 27,732.38 rupees remaining and nothing charged to the card.
-
 ## Quick start
 
 ```bash
