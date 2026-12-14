@@ -1,0 +1,46 @@
+# Pipeline for Web App B. In the source repo this file sits at the top level and the manifest at k8s/deployment.yaml.
+serviceAccount: projects/project-3809ec9e-25dc-4085-ac7/serviceAccounts/cicd-sa@project-3809ec9e-25dc-4085-ac7.iam.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+- id: create-registry
+  name: gcr.io/cloud-builders/gcloud
+  entrypoint: bash
+  args:
+  - -c
+  - |
+    gcloud artifacts repositories describe web-images --location=us-central1 || \
+    gcloud artifacts repositories create web-images --repository-format=docker --location=us-central1 --description="Docker images for web apps"
+
+- id: build-image
+  name: gcr.io/cloud-builders/docker
+  args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/web-images/web-app-b:$SHORT_SHA', '.']
+
+- id: push-image
+  name: gcr.io/cloud-builders/docker
+  args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/web-images/web-app-b:$SHORT_SHA']
+
+- id: render-manifests
+  name: gcr.io/cloud-builders/gcloud
+  entrypoint: bash
+  args:
+  - -c
+  - |
+    sed -e "s|IMAGE_PLACEHOLDER|us-central1-docker.pkg.dev/$PROJECT_ID/web-images/web-app-b:$SHORT_SHA|" -e "s|CLUSTER_PLACEHOLDER|gke-primary|" k8s/deployment.yaml > primary.yaml
+    sed -e "s|IMAGE_PLACEHOLDER|us-central1-docker.pkg.dev/$PROJECT_ID/web-images/web-app-b:$SHORT_SHA|" -e "s|CLUSTER_PLACEHOLDER|gke-secondary|" k8s/deployment.yaml > secondary.yaml
+
+- id: deploy-primary
+  name: gcr.io/cloud-builders/kubectl
+  args: ['apply', '-f', 'primary.yaml']
+  env:
+  - CLOUDSDK_COMPUTE_REGION=us-central1
+  - CLOUDSDK_CONTAINER_CLUSTER=gke-primary
+
+- id: deploy-secondary
+  name: gcr.io/cloud-builders/kubectl
+  args: ['apply', '-f', 'secondary.yaml']
+  env:
+  - CLOUDSDK_COMPUTE_REGION=us-east1
+  - CLOUDSDK_CONTAINER_CLUSTER=gke-secondary

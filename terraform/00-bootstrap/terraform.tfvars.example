@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (ignored by git) and fill in.
+org_id          = "905189765535"
+billing_account = "000000-AAAAAA-BBBBBB"
+project_id      = "my-gke-assessment-12345"

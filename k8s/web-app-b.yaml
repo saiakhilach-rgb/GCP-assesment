@@ -1,0 +1,60 @@
+# Manifest used by the Web App B pipeline (source repo path: k8s/deployment.yaml).
+# IMAGE_PLACEHOLDER and CLUSTER_PLACEHOLDER are replaced by cloudbuild.yaml.
+# The Service annotation creates the named NEG "app-b-neg" used by the global load balancer.
+# Keep it exactly like this: {"ingress": true} would replace the named NEG on the next deploy.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app-b
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app-b
+  namespace: app-b
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-app-b
+  template:
+    metadata:
+      labels:
+        app: web-app-b
+    spec:
+      containers:
+      - name: web
+        image: IMAGE_PLACEHOLDER
+        ports:
+        - containerPort: 8080
+        env:
+        - name: CLUSTER_NAME
+          value: "CLUSTER_PLACEHOLDER"
+        - name: APP_VERSION
+          value: "1.0"
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-b
+  namespace: app-b
+  annotations:
+    cloud.google.com/neg: '{"exposed_ports":{"80":{"name":"app-b-neg"}}}'
+spec:
+  type: ClusterIP
+  selector:
+    app: web-app-b
+  ports:
+  - port: 80
+    targetPort: 8080
